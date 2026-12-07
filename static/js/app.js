@@ -139,7 +139,7 @@ function showScoreboardModal(state) {
       { class: "roster-item" },
       el(
         "div",
-        { style: "display:flex;gap:0.4rem;align-items:center;" },
+        { class: "badge-row" },
         el("strong", { text: u.name }),
         u.is_ai ? el("span", { class: "badge badge-ai", text: "AI" }) : null,
         u.away ? el("span", { class: "badge badge-away", text: "Away" }) : null
@@ -179,7 +179,7 @@ async function renderHome(prefillCode) {
     el("div", { class: "field" }, el("label", { text: "Password (Optional)" }), cPassword),
     el(
       "div",
-      { class: "checkbox-row", style: "margin-bottom:0.9rem;" },
+      { class: "checkbox-row mb-md" },
       el("span", { text: "Public Lobby" }),
       cPublic
     ),
@@ -268,8 +268,8 @@ async function renderHome(prefillCode) {
       { class: "panel" },
       el(
         "div",
-        { style: "display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;" },
-        el("h3", { style: "margin:0;", text: "Public Lobbies" }),
+        { class: "row-between mb-md" },
+        el("h3", { class: "m-0", text: "Public Lobbies" }),
         refreshBtn
       ),
       lobbiesListNode
@@ -282,7 +282,7 @@ async function renderHome(prefillCode) {
       clear(lobbiesListNode);
       if (!list.length) {
         lobbiesListNode.appendChild(
-          el("p", { style: "color:var(--text-muted);margin:0;", text: "No public lobbies active right now. Create one above!" })
+          el("p", { class: "muted m-0", text: "No public lobbies active right now. Create one above!" })
         );
         return;
       }
@@ -296,7 +296,7 @@ async function renderHome(prefillCode) {
               {},
               el("strong", { text: l.name }),
               el("div", {
-                style: "font-size:0.8rem;color:var(--text-muted);",
+                class: "subtext",
                 text: `Code: ${l.code} • ${l.player_count} Player(s) • ${l.in_game ? "In Game" : "Setting Up"}${l.has_password ? " • Passworded" : ""}`,
               })
             ),

@@ -57,10 +57,8 @@ export function openModal(title, contentNode) {
 
   const header = el(
     "div",
-    {
-      style: "display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;gap:0.5rem;",
-    },
-    el("h3", { style: "margin:0;", text: title }),
+    { class: "modal-header" },
+    el("h3", { class: "m-0", text: title }),
     closeBtn
   );
 

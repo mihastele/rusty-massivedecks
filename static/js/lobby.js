@@ -11,7 +11,7 @@ export function renderLobbyView(container, state, packs, sendAction) {
   // Top summary banner
   const inviteUrl = `${location.origin}/?join=${encodeURIComponent(state.code)}`;
   const copyBtn = el("button", {
-    class: "btn-sm btn-primary",
+    class: "btn-primary",
     type: "button",
     text: `Copy Invite (${state.code})`,
     onClick: async () => {
@@ -35,17 +35,14 @@ export function renderLobbyView(container, state, packs, sendAction) {
 
   const headerPanel = el(
     "div",
-    {
-      class: "panel",
-      style: "display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;",
-    },
+    { class: "panel lobby-header-panel" },
     el(
       "div",
       {},
-      el("h2", { style: "margin:0 0 0.25rem;", text: state.name }),
+      el("h2", { class: "lobby-header-title", text: state.name }),
       el(
         "div",
-        { style: "display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;" },
+        { class: "badge-row" },
         el("span", { class: "badge", text: state.is_public ? "Public" : "Private" }),
         state.has_password ? el("span", { class: "badge", text: "Passworded" }) : null,
         el("span", {
@@ -58,7 +55,7 @@ export function renderLobbyView(container, state, packs, sendAction) {
         })
       )
     ),
-    el("div", { style: "display:flex;gap:0.5rem;flex-wrap:wrap;" }, copyBtn, startBtn)
+    el("div", { class: "header-actions" }, copyBtn, startBtn)
   );
 
   container.appendChild(headerPanel);
@@ -318,7 +315,7 @@ function renderRulesTab(container, state, isHost, sendAction) {
     ),
     el(
       "div",
-      { class: "field", style: "margin-top:0.75rem;" },
+      { class: "field mt-md" },
       el("label", { text: "Lobby Password" }),
       passwordInput
     ),
@@ -336,7 +333,7 @@ function renderRulesTab(container, state, isHost, sendAction) {
     ),
     el(
       "div",
-      { class: "field", style: "margin-top:0.75rem;" },
+      { class: "field mt-md" },
       el("label", { text: "Timer Mode" }),
       timeModeSelect
     ),
@@ -361,48 +358,48 @@ function renderRulesTab(container, state, isHost, sendAction) {
     el(
       "div",
       { class: "checkbox-row" },
-      el("div", {}, el("strong", { text: "Comedy Writer" }), el("div", { style: "font-size:0.8rem;color:var(--text-muted);", text: "Adds blank cards players write when played" })),
+      el("div", {}, el("strong", { text: "Comedy Writer" }), el("div", { class: "subtext", text: "Adds blank cards players write when played" })),
       cwEnabled
     ),
     el(
       "div",
-      { class: "grid-2", style: "margin-top:0.5rem;" },
+      { class: "grid-2 mt-sm" },
       el("div", { class: "field" }, el("label", { text: "Blank Card Count" }), cwCount),
       el("div", { class: "checkbox-row" }, el("span", { text: "Blanks Only (Exclusive)" }), cwExclusive)
     ),
     el(
       "div",
       { class: "checkbox-row" },
-      el("div", {}, el("strong", { text: "Czar Choices" }), el("div", { style: "font-size:0.8rem;color:var(--text-muted);", text: "Czar picks from multiple black cards" })),
+      el("div", {}, el("strong", { text: "Czar Choices" }), el("div", { class: "subtext", text: "Czar picks from multiple black cards" })),
       czarChoicesChk
     ),
-    el("div", { class: "field", style: "margin-top:0.5rem;" }, el("label", { text: "Black Card Choices (2–5)" }), czarChoicesNum),
+    el("div", { class: "field mt-sm" }, el("label", { text: "Black Card Choices (2–5)" }), czarChoicesNum),
     el(
       "div",
       { class: "checkbox-row" },
-      el("div", {}, el("strong", { text: "Packing Heat" }), el("div", { style: "font-size:0.8rem;color:var(--text-muted);", text: "Draw extra cards on Pick 2+ rounds" })),
+      el("div", {}, el("strong", { text: "Packing Heat" }), el("div", { class: "subtext", text: "Draw extra cards on Pick 2+ rounds" })),
       packingHeatChk
     ),
     el(
       "div",
       { class: "checkbox-row" },
-      el("div", {}, el("strong", { text: "Never Have I Ever" }), el("div", { style: "font-size:0.8rem;color:var(--text-muted);", text: "Discard unknown card publicly for a new one" })),
+      el("div", {}, el("strong", { text: "Never Have I Ever" }), el("div", { class: "subtext", text: "Discard unknown card publicly for a new one" })),
       neverChk
     ),
     el(
       "div",
       { class: "checkbox-row" },
-      el("div", {}, el("strong", { text: "Winner's Pick" }), el("div", { style: "font-size:0.8rem;color:var(--text-muted);", text: "Round winner becomes the next Card Czar" })),
+      el("div", {}, el("strong", { text: "Winner's Pick" }), el("div", { class: "subtext", text: "Round winner becomes the next Card Czar" })),
       winnersPickChk
     ),
     el(
       "div",
       { class: "checkbox-row" },
-      el("div", {}, el("strong", { text: "Reboot the Universe" }), el("div", { style: "font-size:0.8rem;color:var(--text-muted);", text: "Spend points to redraw your entire hand" })),
+      el("div", {}, el("strong", { text: "Reboot the Universe" }), el("div", { class: "subtext", text: "Spend points to redraw your entire hand" })),
       rebootChk
     ),
-    el("div", { class: "field", style: "margin-top:0.5rem;" }, el("label", { text: "Reboot Cost (Points)" }), rebootCost),
-    saveBtn ? el("div", { style: "margin-top:1rem;" }, saveBtn) : null
+    el("div", { class: "field mt-sm" }, el("label", { text: "Reboot Cost (Points)" }), rebootCost),
+    saveBtn ? el("div", { class: "mt-lg" }, saveBtn) : null
   );
 
   container.appendChild(el("div", { class: "grid-2" }, generalPanel, housePanel));
@@ -438,7 +435,7 @@ function renderPacksTab(container, state, packs, isHost, sendAction) {
   );
 
   const listNode = el("div", { class: "pack-list" });
-  const summaryNode = el("div", { style: "margin:0.5rem 0;font-size:0.88rem;color:var(--text-muted);" });
+  const summaryNode = el("div", { class: "subtext" });
 
   function updateSummary() {
     let whiteSum = 0;
@@ -492,9 +489,9 @@ function renderPacksTab(container, state, packs, isHost, sendAction) {
         el(
           "div",
           {},
-          el("div", { style: "font-weight:600;", text: p.name }),
+          el("div", { class: "fw-semibold", text: p.name }),
           el("div", {
-            style: "font-size:0.78rem;color:var(--text-muted);",
+            class: "subtext",
             text: `${p.official ? "Official" : p.category} • ${p.white_count}W / ${p.black_count}B`,
           })
         ),
@@ -506,7 +503,7 @@ function renderPacksTab(container, state, packs, isHost, sendAction) {
     if (filtered.length > capped.length) {
       listNode.appendChild(
         el("div", {
-          style: "padding:0.75rem;text-align:center;color:var(--text-muted);font-size:0.85rem;",
+          class: "pack-list-more",
           text: `Showing first ${capped.length} of ${filtered.length} matching packs. Refine search to see more.`,
         })
       );
@@ -531,13 +528,13 @@ function renderPacksTab(container, state, packs, isHost, sendAction) {
       { class: "panel" },
       el(
         "div",
-        { class: "grid-2", style: "margin-bottom:0.5rem;" },
+        { class: "grid-2 mb-sm" },
         searchInput,
         filterSelect
       ),
       el(
         "div",
-        { style: "display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.5rem;" },
+        { class: "row-between mb-sm" },
         summaryNode,
         clearBtn
       ),
@@ -603,7 +600,7 @@ function renderCustomTab(container, state, isHost, sendAction) {
           ta,
           el(
             "div",
-            { style: "margin-top:0.75rem;display:flex;justify-content:flex-end;gap:0.5rem;" },
+            { class: "row-end" },
             el("button", {
               class: "btn-primary",
               type: "button",
@@ -687,7 +684,7 @@ function renderCustomTab(container, state, isHost, sendAction) {
       { class: "panel" },
       el(
         "div",
-        { style: "display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;" },
+        { class: "row-gap mb-lg" },
         importBtn,
         exportBtn,
         clearBtn
@@ -699,14 +696,14 @@ function renderCustomTab(container, state, isHost, sendAction) {
           "div",
           {},
           el("h3", { text: `White Cards (${state.custom_deck.white.length})` }),
-          el("div", { style: "display:flex;gap:0.5rem;margin-bottom:0.75rem;" }, whiteInput, addWhiteBtn),
+          el("div", { class: "input-row" }, whiteInput, addWhiteBtn),
           whiteList
         ),
         el(
           "div",
           {},
           el("h3", { text: `Black Cards (${state.custom_deck.black.length})` }),
-          el("div", { style: "display:flex;gap:0.5rem;margin-bottom:0.75rem;" }, blackInput, addBlackBtn),
+          el("div", { class: "input-row" }, blackInput, addBlackBtn),
           blackList
         )
       )
@@ -752,14 +749,14 @@ function renderPlayersTab(container, state, me, isHost, sendAction) {
       { class: "roster-item" },
       el(
         "div",
-        { style: "display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;" },
+        { class: "badge-row" },
         el("strong", { text: u.name }),
         u.is_host ? el("span", { class: "badge badge-host", text: "HOST" }) : null,
         u.is_ai ? el("span", { class: "badge badge-ai", text: "AI" }) : null,
         u.role === "spectator" ? el("span", { class: "badge", text: "Spectator" }) : null,
         !u.connected && !u.is_ai ? el("span", { class: "badge badge-away", text: "Offline" }) : null
       ),
-      el("div", { style: "display:flex;gap:0.4rem;" }, controls)
+      el("div", { class: "row-gap" }, controls)
     );
   });
 
@@ -769,8 +766,8 @@ function renderPlayersTab(container, state, me, isHost, sendAction) {
       { class: "panel" },
       el(
         "div",
-        { style: "display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;" },
-        el("h3", { style: "margin:0;", text: "Lobby Roster" }),
+        { class: "row-between mb-md" },
+        el("h3", { class: "m-0", text: "Lobby Roster" }),
         roleToggle
       ),
       list

@@ -32,14 +32,11 @@ export function renderGameView(container, state, sendAction) {
     layout.appendChild(
       el(
         "div",
-        {
-          class: "panel",
-          style: "text-align:center;border-color:var(--accent-green);background:rgba(34,197,94,0.12);",
-        },
+        { class: "panel winner-banner" },
         el("h2", { text: `${winName} wins the game!` }),
         el(
           "p",
-          { style: "color:var(--text-muted);" },
+          { class: "muted" },
           "Thanks for playing Massive Decks."
         ),
         isHost
@@ -95,9 +92,9 @@ export function renderGameView(container, state, sendAction) {
   layout.appendChild(
     el(
       "div",
-      { style: "display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;" },
-      el("div", { style: "display:flex;gap:0.4rem;flex-wrap:wrap;" }, statusPills),
-      el("div", { style: "display:flex;gap:0.4rem;flex-wrap:wrap;" }, advanceTimerBtn, historyBtn, endBtn)
+      { class: "row-between" },
+      el("div", { class: "badge-row" }, statusPills),
+      el("div", { class: "row-gap" }, advanceTimerBtn, historyBtn, endBtn)
     )
   );
 
@@ -134,7 +131,7 @@ export function renderGameView(container, state, sendAction) {
       layout.appendChild(
         el(
           "div",
-          { class: "panel", style: "text-align:center;" },
+          { class: "panel text-center" },
           el("h3", { text: `${userName(round.czar_id)} is choosing from ${stage.choice_count} Black Cards...` })
         )
       );
@@ -167,7 +164,7 @@ export function renderGameView(container, state, sendAction) {
     layout.appendChild(
       el(
         "div",
-        { style: "text-align:center;color:var(--text-muted);font-size:0.9rem;" },
+        { class: "text-center muted" },
         waitingPlayers.length > 0
           ? `Waiting for: ${waitingPlayers.map((u) => u.name).join(", ")}`
           : "All players submitted!"
@@ -178,9 +175,9 @@ export function renderGameView(container, state, sendAction) {
       layout.appendChild(
         el(
           "div",
-          { class: "panel", style: "text-align:center;" },
+          { class: "panel text-center" },
           el("h3", { text: "You are the Card Czar this round." }),
-          el("p", { style: "color:var(--text-muted);margin:0;", text: "Sit tight while everyone picks their funniest cards." })
+          el("p", { class: "muted m-0", text: "Sit tight while everyone picks their funniest cards." })
         )
       );
       return;
@@ -188,7 +185,7 @@ export function renderGameView(container, state, sendAction) {
 
     if (me?.role === "spectator") {
       layout.appendChild(
-        el("div", { class: "panel", style: "text-align:center;", text: "Spectating round..." })
+        el("div", { class: "panel text-center", text: "Spectating round..." })
       );
       return;
     }
@@ -202,7 +199,7 @@ export function renderGameView(container, state, sendAction) {
           el("div", { class: "plays-grid" }, stage.my_submission.map((c) => renderWhiteCard(c))),
           el(
             "div",
-            { style: "margin-top:0.75rem;" },
+            { class: "mt-md" },
             el("button", {
               class: "btn-sm",
               type: "button",
@@ -362,7 +359,7 @@ export function renderGameView(container, state, sendAction) {
         el(
           "div",
           { class: "play-group-footer" },
-          el("div", { style: "display:flex;gap:0.4rem;align-items:center;" }, likeBtn, authorBadge),
+          el("div", { class: "badge-row" }, likeBtn, authorBadge),
           pickWinnerBtn
         )
       );
@@ -373,15 +370,15 @@ export function renderGameView(container, state, sendAction) {
     layout.appendChild(
       el(
         "div",
-        { style: "display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;" },
+        { class: "row-between" },
         el("h3", {
-          style: "margin:0;",
+          class: "m-0",
           text: `Revealing Plays (${stage.revealed_count}/${stage.total_plays})`,
         }),
         isCzar
           ? el(
               "div",
-              { style: "display:flex;gap:0.5rem;" },
+              { class: "row-gap" },
               el("button", {
                 class: "btn-primary",
                 type: "button",
@@ -401,7 +398,7 @@ export function renderGameView(container, state, sendAction) {
   } else if (stage.stage === "judging") {
     layout.appendChild(
       el("h3", {
-        style: "margin:0;",
+        class: "m-0",
         text: isCzar ? "Pick the winning play!" : `${userName(round.czar_id)} is judging...`,
       })
     );
@@ -409,8 +406,8 @@ export function renderGameView(container, state, sendAction) {
     layout.appendChild(
       el(
         "div",
-        { style: "display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;" },
-        el("h3", { style: "margin:0;", text: `${userName(stage.winner_id)} won this round!` }),
+        { class: "row-between" },
+        el("h3", { class: "m-0", text: `${userName(stage.winner_id)} won this round!` }),
         el("button", {
           class: "btn-primary",
           type: "button",
@@ -435,11 +432,11 @@ function promptBlankCardText(_card, onConfirm) {
     el(
       "div",
       {},
-      el("p", { style: "color:var(--text-muted);margin-top:0;", text: "Type anything to fill this blank card:" }),
+      el("p", { class: "muted mt-0", text: "Type anything to fill this blank card:" }),
       input,
       el(
         "div",
-        { style: "margin-top:0.75rem;display:flex;justify-content:flex-end;" },
+        { class: "row-end" },
         el("button", {
           class: "btn-primary",
           type: "button",
@@ -458,7 +455,7 @@ function promptBlankCardText(_card, onConfirm) {
 
 function showHistoryModal(history, userName) {
   if (!history.length) {
-    openModal("Round History", el("p", { style: "color:var(--text-muted);", text: "No completed rounds yet." }));
+    openModal("Round History", el("p", { class: "muted", text: "No completed rounds yet." }));
     return;
   }
   const items = history
@@ -467,11 +464,11 @@ function showHistoryModal(history, userName) {
     .map((h) =>
       el(
         "div",
-        { class: "roster-item", style: "flex-direction:column;align-items:flex-start;" },
+        { class: "roster-item history-item" },
         el("strong", { text: `Round ${h.number} — Winner: ${userName(h.winner_id)}` }),
-        el("div", { style: "color:var(--text-muted);font-size:0.9rem;", text: h.call.text }),
+        el("div", { class: "muted", text: h.call.text }),
         el("div", {
-          style: "color:#86efac;font-size:0.9rem;font-weight:600;",
+          class: "history-win",
           text: h.winning_cards.map((c) => c.text).join(" / "),
         })
       )
