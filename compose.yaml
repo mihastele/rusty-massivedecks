@@ -1,0 +1,37 @@
+services:
+  massivedecks:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: rust-massivedecks:latest
+    container_name: rust-massivedecks
+    ports:
+      - "${HOST_BIND:-0.0.0.0}:${HOST_PORT:-8080}:${PORT:-8080}"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "${PORT:-8080}"
+      DATA_DIR: "/app/data/decks"
+      STATIC_DIR: "/app/static"
+      MAX_LOBBIES: "${MAX_LOBBIES:-100}"
+      MAX_PLAYERS_PER_LOBBY: "${MAX_PLAYERS_PER_LOBBY:-20}"
+      MAX_CUSTOM_CARDS: "${MAX_CUSTOM_CARDS:-200}"
+      IDLE_LOBBY_TIMEOUT_SECS: "${IDLE_LOBBY_TIMEOUT_SECS:-3600}"
+      RATE_LIMIT_PER_SEC: "${RATE_LIMIT_PER_SEC:-20}"
+      RATE_LIMIT_BURST: "${RATE_LIMIT_BURST:-60}"
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-}"
+      TRUST_PROXY_HEADERS: "${TRUST_PROXY_HEADERS:-false}"
+      RUST_LOG: "${RUST_LOG:-info}"
+    volumes:
+      # Mount your own deck directory (e.g. to add md-all-compact.json or custom packs)
+      - ./data/decks:/app/data/decks:ro
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "1.0"
+    restart: unless-stopped
