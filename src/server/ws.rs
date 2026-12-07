@@ -99,10 +99,7 @@ async fn handle_socket(
         let mut lobby = handle.lobby.lock().await;
         let found = lobby.find_user_by_token(&token).map(|u| u.id.clone());
         if let Some(ref uid) = found {
-            if let Some(u) = lobby.users.iter_mut().find(|u| u.id == *uid) {
-                u.connected = true;
-            }
-            lobby.touch();
+            lobby.mark_user_connected(uid);
         }
         found
     };
@@ -150,18 +147,34 @@ async fn handle_socket(
                                 }
                             }
                             Ok(WsIncoming::Action(action)) => {
-                                let res = {
+                                let is_leave = matches!(action, ClientAction::Leave);
+                                let (res, code_if_empty) = {
                                     let mut lobby = handle.lobby.lock().await;
-                                    lobby.handle_action(
+                                    let res = lobby.handle_action(
                                         &user_id,
                                         action,
                                         &state.catalog,
                                         state.config.max_players_per_lobby,
                                         state.config.max_custom_cards,
-                                    )
+                                    );
+                                    let empty_code = if res.is_ok() && lobby.human_count() == 0 {
+                                        Some(lobby.code.clone())
+                                    } else {
+                                        None
+                                    };
+                                    (res, empty_code)
                                 };
                                 match res {
-                                    Ok(()) => handle.broadcast(),
+                                    Ok(()) => {
+                                        if let Some(code) = code_if_empty {
+                                            state.lobbies.write().await.remove(&code);
+                                            break;
+                                        }
+                                        handle.broadcast();
+                                        if is_leave {
+                                            break;
+                                        }
+                                    }
                                     Err(err) => {
                                         if send_json(&mut socket, &WsOutgoing::Error {
                                             message: err.to_string(),
@@ -228,8 +241,6 @@ async fn send_json(socket: &mut WebSocket, payload: &WsOutgoing) -> Result<(), (
 
 async fn mark_disconnected(handle: &LobbyHandle, user_id: &str) {
     let mut lobby = handle.lobby.lock().await;
-    if let Some(u) = lobby.users.iter_mut().find(|u| u.id == user_id) {
-        u.connected = false;
-    }
+    lobby.mark_user_disconnected(user_id);
     handle.broadcast();
 }

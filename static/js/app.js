@@ -67,6 +67,11 @@ function connectToLobby(session) {
 
 function leaveLobby() {
   if (socket) {
+    try {
+      socket.sendAction({ action: "leave" });
+    } catch {
+      // Ignore if already closed
+    }
     socket.close();
     socket = null;
   }

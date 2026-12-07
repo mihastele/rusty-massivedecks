@@ -251,3 +251,38 @@ async fn http_api_and_security_headers_work() {
     assert_eq!(csrf_res.status(), StatusCode::FORBIDDEN);
     let _ = csrf_res.into_body().collect().await;
 }
+
+#[test]
+fn leave_transfers_host_and_disconnect_tracks_offline() {
+    let catalog = DeckCatalog::default();
+    let (mut lobby, host_id, _host_tok) = Lobby::new(
+        "XYZ123".to_string(),
+        "Cleanup Test".to_string(),
+        "Alice".to_string(),
+        true,
+        None,
+        &catalog,
+    );
+    let (bob_id, _bob_tok) = lobby.join_user("Bob", None, UserRole::Player, 20).unwrap();
+
+    // Host disconnects -> all_humans_offline_since remains None because Bob is connected
+    lobby.mark_user_disconnected(&host_id);
+    assert!(lobby.all_humans_offline_since.is_none());
+
+    // Host leaves -> Bob becomes host
+    lobby
+        .handle_action(&host_id, ClientAction::Leave, &catalog, 20, 200)
+        .unwrap();
+    assert_eq!(lobby.owner_id, bob_id);
+    assert_eq!(lobby.human_count(), 1);
+
+    // Bob disconnects -> all_humans_offline_since is now set
+    lobby.mark_user_disconnected(&bob_id);
+    assert!(lobby.all_humans_offline_since.is_some());
+
+    // Bob leaves -> 0 humans left
+    lobby
+        .handle_action(&bob_id, ClientAction::Leave, &catalog, 20, 200)
+        .unwrap();
+    assert_eq!(lobby.human_count(), 0);
+}

@@ -70,6 +70,7 @@ pub struct User {
     pub is_ai: bool,
     pub away: bool,
     pub connected: bool,
+    pub disconnected_at: Option<Instant>,
     pub score: u16,
     pub hand: Vec<WhiteCard>,
 }
@@ -201,6 +202,7 @@ pub enum ClientAction {
         play_id: String,
     },
     ForceAdvanceTimer,
+    Leave,
 }
 
 pub struct Lobby {
@@ -216,6 +218,7 @@ pub struct Lobby {
     pub rules: Rules,
     pub game: Option<GameState>,
     pub last_activity: Instant,
+    pub all_humans_offline_since: Option<Instant>,
 }
 
 impl Lobby {
@@ -262,6 +265,7 @@ impl Lobby {
                 is_ai: false,
                 away: false,
                 connected: true,
+                disconnected_at: None,
                 score: 0,
                 hand: Vec::new(),
             }],
@@ -270,6 +274,7 @@ impl Lobby {
             rules: Rules::default(),
             game: None,
             last_activity: Instant::now(),
+            all_humans_offline_since: None,
         };
 
         (lobby, owner_id, owner_token)
@@ -321,9 +326,12 @@ impl Lobby {
             is_ai: false,
             away: false,
             connected: true,
+            disconnected_at: None,
             score: 0,
             hand: Vec::new(),
         };
+
+        self.all_humans_offline_since = None;
 
         if role == UserRole::Player {
             if let Some(ref mut game) = self.game {
@@ -545,6 +553,7 @@ impl Lobby {
                     is_ai: true,
                     away: false,
                     connected: true,
+                    disconnected_at: None,
                     score: 0,
                     hand,
                 });
@@ -732,7 +741,80 @@ impl Lobby {
             ClientAction::JudgeWinner { play_id } => self.judge_winner(actor_id, &play_id),
             ClientAction::ToggleLike { play_id } => self.toggle_like(actor_id, &play_id),
             ClientAction::ForceAdvanceTimer => self.force_advance_timer(actor_id),
+            ClientAction::Leave => {
+                self.remove_user(actor_id);
+                Ok(())
+            }
         }
+    }
+
+    pub fn mark_user_connected(&mut self, user_id: &str) {
+        if let Some(u) = self.users.iter_mut().find(|u| u.id == user_id) {
+            u.connected = true;
+            u.disconnected_at = None;
+            u.away = false;
+        }
+        self.all_humans_offline_since = None;
+        self.touch();
+    }
+
+    pub fn mark_user_disconnected(&mut self, user_id: &str) {
+        if let Some(u) = self.users.iter_mut().find(|u| u.id == user_id) {
+            u.connected = false;
+            u.disconnected_at = Some(Instant::now());
+        }
+        let any_human_connected = self.users.iter().any(|u| !u.is_ai && u.connected);
+        if !any_human_connected && self.all_humans_offline_since.is_none() {
+            self.all_humans_offline_since = Some(Instant::now());
+        }
+    }
+
+    pub fn remove_user(&mut self, user_id: &str) {
+        self.users.retain(|u| u.id != user_id);
+        if self.owner_id == user_id {
+            if let Some(next_host) = self
+                .users
+                .iter()
+                .find(|u| !u.is_ai && u.connected)
+                .or_else(|| self.users.iter().find(|u| !u.is_ai))
+            {
+                self.owner_id = next_host.id.clone();
+            }
+        }
+        let any_human_connected = self.users.iter().any(|u| !u.is_ai && u.connected);
+        if !any_human_connected && self.all_humans_offline_since.is_none() {
+            self.all_humans_offline_since = Some(Instant::now());
+        }
+        self.check_auto_advance_playing();
+    }
+
+    pub fn tick_disconnects(&mut self, grace_secs: u64) -> bool {
+        let mut changed = false;
+        for u in &mut self.users {
+            if !u.is_ai && !u.connected && !u.away {
+                if let Some(disc_at) = u.disconnected_at {
+                    if disc_at.elapsed().as_secs() >= grace_secs {
+                        u.away = true;
+                        changed = true;
+                    }
+                }
+            }
+        }
+
+        if changed {
+            let owner_offline = self
+                .users
+                .iter()
+                .find(|u| u.id == self.owner_id)
+                .is_some_and(|u| !u.connected && u.away);
+            if owner_offline {
+                if let Some(next_host) = self.users.iter().find(|u| !u.is_ai && u.connected) {
+                    self.owner_id = next_host.id.clone();
+                }
+            }
+            self.check_auto_advance_playing();
+        }
+        changed
     }
 
     fn require_host(&self, actor_id: &str) -> Result<(), AppError> {

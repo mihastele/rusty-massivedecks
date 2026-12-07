@@ -85,14 +85,25 @@ pub fn spawn_background_ticker(state: Arc<AppState>) {
 
             let mut expired = Vec::new();
             let timeout_secs = state.config.idle_lobby_timeout_secs;
+            let empty_timeout_secs = state.config.empty_lobby_timeout_secs;
+            let grace_secs = state.config.disconnect_away_grace_secs;
 
             for (code, handle) in handles {
                 let mut lobby = handle.lobby.lock().await;
-                if lobby.last_activity.elapsed().as_secs() >= timeout_secs {
+                let all_offline_expired = lobby
+                    .all_humans_offline_since
+                    .is_some_and(|t| t.elapsed().as_secs() >= empty_timeout_secs);
+
+                if lobby.human_count() == 0
+                    || all_offline_expired
+                    || lobby.last_activity.elapsed().as_secs() >= timeout_secs
+                {
                     expired.push(code);
                     continue;
                 }
-                if lobby.tick() {
+                let changed_disc = lobby.tick_disconnects(grace_secs);
+                let changed_timer = lobby.tick();
+                if changed_disc || changed_timer {
                     handle.broadcast();
                 }
             }

@@ -12,6 +12,8 @@ pub struct AppConfig {
     pub max_players_per_lobby: usize,
     pub max_custom_cards: usize,
     pub idle_lobby_timeout_secs: u64,
+    pub empty_lobby_timeout_secs: u64,
+    pub disconnect_away_grace_secs: u64,
     pub rate_limit_per_sec: u32,
     pub rate_limit_burst: u32,
     pub allowed_origins: Vec<String>,
@@ -29,6 +31,8 @@ impl Default for AppConfig {
             max_players_per_lobby: 20,
             max_custom_cards: 200,
             idle_lobby_timeout_secs: 3600,
+            empty_lobby_timeout_secs: 60,
+            disconnect_away_grace_secs: 30,
             rate_limit_per_sec: 20,
             rate_limit_burst: 60,
             allowed_origins: Vec::new(),
@@ -79,6 +83,16 @@ impl AppConfig {
         if let Ok(v) = env::var("IDLE_LOBBY_TIMEOUT_SECS") {
             if let Ok(n) = v.parse::<u64>() {
                 cfg.idle_lobby_timeout_secs = n.clamp(60, 86_400);
+            }
+        }
+        if let Ok(v) = env::var("EMPTY_LOBBY_TIMEOUT_SECS") {
+            if let Ok(n) = v.parse::<u64>() {
+                cfg.empty_lobby_timeout_secs = n.clamp(5, 3600);
+            }
+        }
+        if let Ok(v) = env::var("DISCONNECT_AWAY_GRACE_SECS") {
+            if let Ok(n) = v.parse::<u64>() {
+                cfg.disconnect_away_grace_secs = n.clamp(5, 600);
             }
         }
         if let Ok(v) = env::var("RATE_LIMIT_PER_SEC") {
